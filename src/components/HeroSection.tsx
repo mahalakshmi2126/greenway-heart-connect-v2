@@ -3,6 +3,8 @@ import { Heart, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import heroBackground from "@/assets/Photos/Home.JPG";
+import HomeEventAlerts from "@/components/HomeEventAlerts";
+
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -53,30 +55,34 @@ const HeroSection = () => {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-white"
           >
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight mt-4 mb-6 drop-shadow-lg">
-              Inclusion, <br />
-              <span className="text-green-400 drop-shadow-md">Empowerment,</span> <br />
+                    <h1 className="mt-3 mb-4 text-3xl font-bold leading-tight drop-shadow-lg sm:mt-4 sm:mb-6 sm:text-4xl md:text-6xl">
+              Inclusion,
+              <br />
+              <span className="text-green-400 drop-shadow-md">
+                Empowerment,
+              </span>
+              <br />
               Sustainability
             </h1>
 
-            <p className="text-xl md:text-2xl text-primary-foreground/90 mb-8">
-              Creating opportunities for persons with disabilities and
-              safeguarding our environment for future generations.
+            <p className="mb-6 max-w-2xl text-base leading-relaxed text-primary-foreground/90 sm:mb-8 sm:text-xl md:text-2xl">
+              Creating opportunities for persons with disabilities and safeguarding
+              our environment for future generations.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
               {/* Donate Now */}
-              <Button
+              {/* <Button
                 size="lg"
                 onClick={handleDonateClick}
                 className="bg-accent hover:bg-accent/90"
               >
                 <Heart className="w-5 h-5 mr-2" />
                 Donate Now
-              </Button>
+              </Button> */}
 
               {/* Learn More */}
-              <Button
+              {/* <Button
                 size="lg"
                 variant="outline"
                 onClick={handleLearnMoreClick}
@@ -84,47 +90,28 @@ const HeroSection = () => {
               >
                 Learn More
                 <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
+              </Button> */}
             </div>
           </motion.div>
 
           {/* Right Content */}
-          <motion.div
-            initial={{ opacity: 0, x: 50, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="bg-background/60 backdrop-blur-sm p-8 rounded-2xl shadow-xl mt-8 mb-2 lg:mt-8"
-          >
-            <h3 className="text-2xl font-bold text-primary mb-4">
-              Why GreenWay Trust?
-            </h3>
+       <motion.div
+  initial={{ opacity: 0, x: 50, scale: 0.9 }}
+  animate={{ opacity: 1, x: 0, scale: 1 }}
+  transition={{ duration: 0.8, delay: 0.4 }}
+ className="w-full max-w-full min-w-0 box-border bg-background/60 backdrop-blur-sm p-3 sm:p-5 md:p-8 rounded-2xl shadow-xl mt-4 mb-2 sm:mt-6 lg:mt-8"
+>
+  {/* Home Event Alerts */}
+  <HomeEventAlerts />
 
-            <ul className="list-disc list-inside space-y-3">
-              <li>
-                Empowering persons with disabilities to compete, excel, and lead through structured para sports opportunities.
-              </li>
-              <li>
-                Connecting persons with disabilities to essential medical, rehabilitation, and assistive support for independent living.
-              </li>
-              <li>
-                Building confidence, skills, and self-reliance to enable dignified and inclusive lives.
-              </li>
-              <li>
-                Creating awareness and inclusion by engaging families, institutions, and the wider community.
-              </li>
-              <li>
-                Promoting sustainable and responsible practices for a healthier and inclusive future.
-              </li>
-            </ul>
-
-            {/* Volunteer Button */}
-            <Button
-              className="w-full mt-6 btn-hover hover-glow"
-              onClick={handleVolunteerClick}
-            >
-              Volunteer
-            </Button>
-          </motion.div>
+  {/* Volunteer Button */}
+  {/* <Button
+    className="w-full mt-6 btn-hover hover-glow"
+    onClick={handleVolunteerClick}
+  >
+    Volunteer
+  </Button> */}
+</motion.div>
         </div>
       </div>
     </section>

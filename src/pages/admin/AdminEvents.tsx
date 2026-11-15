@@ -370,6 +370,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE } from "@/api/axios";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -389,8 +390,8 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import heroBackground from "@/assets/hero-background.jpg";
-
-const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
+import { getEventImageUrl } from "@/lib/eventUtils";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 const AdminEvents = () => {
   const navigate = useNavigate();
@@ -409,9 +410,29 @@ const AdminEvents = () => {
     category: "",
   });
   const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  const handleImageChange = (file) => {
+    setImage(file || null);
+    setImagePreview(
+      file
+        ? URL.createObjectURL(file)
+        : selectedEvent?.image
+          ? getEventImageUrl(selectedEvent.image)
+          : null
+    );
+  };
 
   // 🔹 Fetch events from backend
   useEffect(() => {
@@ -471,6 +492,11 @@ const AdminEvents = () => {
     if (image) formData.append("image", image);
 
     const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("Please log in to create an event");
+      navigate("/admin/login");
+      return;
+    }
 
     const res = await axios.post(
       `${API_BASE}/events/create`,
@@ -494,6 +520,7 @@ const AdminEvents = () => {
       category: "",
     });
     setImage(null);
+    setImagePreview(null);
     setIsCreateOpen(false);
   } catch (err) {
     toast.error("Error creating event");
@@ -516,6 +543,7 @@ const AdminEvents = () => {
       category: event.category || "",
     });
     setImage(null);
+    setImagePreview(getEventImageUrl(event.image));
     setIsEditOpen(true);
   };
 
@@ -582,6 +610,7 @@ const AdminEvents = () => {
     setIsEditOpen(false);
     setSelectedEvent(null);
     setImage(null);
+    setImagePreview(null);
   } catch (err) {
     toast.error("Error updating event");
     console.error(err);
@@ -672,7 +701,16 @@ const AdminEvents = () => {
             </div>
 
             {/* Create Event Dialog */}
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <Dialog
+              open={isCreateOpen}
+              onOpenChange={(open) => {
+                setIsCreateOpen(open);
+                if (!open) {
+                  setImage(null);
+                  setImagePreview(null);
+                }
+              }}
+            >
               <DialogTrigger asChild>
                 <Button className="btn-hover">
                   <Plus className="w-4 h-4 mr-2" />
@@ -683,7 +721,7 @@ const AdminEvents = () => {
                 <DialogHeader>
                   <DialogTitle>Create New Event</DialogTitle>
                 </DialogHeader>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     placeholder="Title"
                     value={newEvent.title}
@@ -744,9 +782,16 @@ const AdminEvents = () => {
                   <Input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setImage(e.target.files[0])}
+                    onChange={(e) => handleImageChange(e.target.files?.[0])}
                     className="col-span-2"
                   />
+                  {imagePreview && (
+                    <ImageWithFallback
+                      src={imagePreview}
+                      alt="Event image preview"
+                      className="col-span-2 h-40 w-full rounded object-cover"
+                    />
+                  )}
                 </div>
                 <div className="flex justify-end mt-4 space-x-2">
                   <Button
@@ -762,6 +807,7 @@ const AdminEvents = () => {
                         category: "",
                       });
                       setImage(null);
+                      setImagePreview(null);
                       setIsCreateOpen(false);
                     }}
                   >
@@ -778,8 +824,8 @@ const AdminEvents = () => {
             {events.map((event) => (
               <Card key={event._id} className="overflow-hidden">
                 <div className="relative h-48">
-                  <img
-                    src={event.image}
+                  <ImageWithFallback
+                    src={getEventImageUrl(event.image)}
                     alt={event.title}
                     className="w-full h-full object-cover"
                   />
@@ -843,12 +889,22 @@ const AdminEvents = () => {
           </div>
 
           {/* Edit Event Dialog */}
-          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+          <Dialog
+            open={isEditOpen}
+            onOpenChange={(open) => {
+              setIsEditOpen(open);
+              if (!open) {
+                setImage(null);
+                setImagePreview(null);
+                setSelectedEvent(null);
+              }
+            }}
+          >
             <DialogContent className="max-w-2xl max-h-[70vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Edit Event</DialogTitle>
               </DialogHeader>
-              <div className="grid grid-cols-2 gap-3 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">
                 <div className="col-span-2">
                   <Label htmlFor="edit-title">Event Title</Label>
                   <Input
@@ -941,23 +997,18 @@ const AdminEvents = () => {
                 </div>
                 <div className="col-span-2">
                   <Label htmlFor="edit-image">Event Image</Label>
-                  {selectedEvent?.image && !image && (
-                    <div className="mb-2">
-                      <img
-                        src={selectedEvent.image}
-                        alt="Current event"
-                        className="w-24 h-24 object-cover"
-                      />
-                      <p className="text-sm text-muted-foreground">
-                        Current image
-                      </p>
-                    </div>
+                  {imagePreview && (
+                    <ImageWithFallback
+                      src={imagePreview}
+                      alt="Event image preview"
+                      className="mb-2 h-24 w-24 rounded object-cover"
+                    />
                   )}
                   <Input
                     id="edit-image"
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setImage(e.target.files[0])}
+                    onChange={(e) => handleImageChange(e.target.files?.[0])}
                   />
                 </div>
               </div>
@@ -977,8 +1028,8 @@ const AdminEvents = () => {
                 <DialogTitle>{selectedEvent?.title}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
-                <img
-                  src={selectedEvent?.image}
+                <ImageWithFallback
+                  src={getEventImageUrl(selectedEvent?.image)}
                   alt={selectedEvent?.title}
                   className="w-full h-48 object-cover rounded"
                 />

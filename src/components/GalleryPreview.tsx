@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { getEventImageUrl } from "@/lib/eventUtils";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -68,16 +70,18 @@ const GalleryPreview = () => {
             >
               <Card className="overflow-hidden h-full group cursor-pointer">
                 <div className="relative aspect-square overflow-hidden">
-                  <img
-                    src={image.imageUrl}
+                  <ImageWithFallback
+                    src={getEventImageUrl(image.imageUrl)}
                     alt={image.title}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <span className="text-white text-xs font-semibold bg-black/50 px-3 py-1 rounded-full">
-                      {image.category}
-                    </span>
+                    <div className="rounded bg-black/60 px-3 py-2 text-center text-xs text-white">
+                      <p className="font-semibold">{image.category}</p>
+                      {image.eventDate && <p>Event Date: {image.eventDate}</p>}
+                      {image.location && <p>Location: {image.location}</p>}
+                    </div>
                   </div>
                 </div>
               </Card>

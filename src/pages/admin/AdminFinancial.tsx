@@ -21,6 +21,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import heroBackground from "@/assets/Finacials Reports & Audits.png";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -415,7 +416,7 @@ const AdminFinancial = () => {
                                             <div className="mt-auto pt-4 border-t">
                                                 <Button className="w-full btn-hover group" asChild>
                                                     <a
-                                                        href={item.pdf}
+                                                        href={getEventImageUrl(item.pdf)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="flex items-center justify-center font-medium"

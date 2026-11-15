@@ -1,4 +1,5 @@
 import React from "react";
+import HomeEventAlerts from "@/components/HomeEventAlerts";
 import Navigation from "@/components/Navigation";
 import HeroSection from "@/components/HeroSection";
 import StatsSection from "@/components/StatsSection";
@@ -21,6 +22,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <HeroSection />
+    
       <CausesSection />
       <StatsSection />
       <VisionMissionSection />

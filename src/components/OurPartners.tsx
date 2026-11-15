@@ -1,4 +1,5 @@
 import React from 'react';
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 import logo1 from '@/assets/Logos/11.jpg';
 import logo2 from '@/assets/Logos/Aara.png';
@@ -49,7 +50,7 @@ const OurPartners = () => {
       <div className="relative w-full overflow-hidden flex">
         <div className="flex w-max animate-marquee items-center gap-16 px-8">
           {logos.map((logo, index) => (
-            <img 
+            <ImageWithFallback 
               key={`logo1-${index}`} 
               src={logo.src} 
               alt={`Partner ${index + 1}`} 
@@ -57,7 +58,7 @@ const OurPartners = () => {
             />
           ))}
           {logos.map((logo, index) => (
-            <img 
+            <ImageWithFallback 
               key={`logo2-${index}`} 
               src={logo.src} 
               alt={`Partner ${index + 1}`} 

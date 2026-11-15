@@ -141,7 +141,7 @@ bun install
 3. **Set up environment variables**
 Create a `.env` file in the root directory:
 ```env
-VITE_API_BASE_URL=your_backend_api_url
+VITE_API_BASE=your_backend_api_url
 ```
 
 4. **Start development server**

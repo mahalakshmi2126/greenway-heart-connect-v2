@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Heart, CreditCard, Copy, CheckCircle2, QrCode, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -68,11 +69,12 @@ const MonthlyDonateButton = () => {
         setShowQR(true);
         toast.success("Please scan the QR to complete payment 🙏");
       } else {
-        toast.error("Failed to generate QR");
+        toast.error(res.data.message || "Failed to generate QR");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast.error("Error generating QR");
+      const message = err?.response?.data?.message || err?.message || "Error generating QR";
+      toast.error(message);
     }
   };
 
@@ -98,7 +100,7 @@ const MonthlyDonateButton = () => {
           });
         }
       }}>
-        {isAdmin ? (
+        {/* {isAdmin ? (
           <Button
             size="lg"
             className="bg-accent hover:bg-accent/90 shadow-lg rounded-l-xl px-4 py-20 flex flex-row gap-2 items-center rotate-180 [writing-mode:vertical-rl] btn-hover"
@@ -121,7 +123,7 @@ const MonthlyDonateButton = () => {
               </span>
             </Button>
           </DialogTrigger>
-        )}
+        )} */}
 
         <DialogContent className={`max-w-[340px] p-0 gap-0 overflow-hidden bg-white rounded-[2rem] border-none shadow-2xl flex flex-col ${showQR ? 'max-h-[95vh]' : 'max-h-[90vh] p-6'}`}>
           {!showQR && (
@@ -267,7 +269,7 @@ const MonthlyDonateButton = () => {
                     className="flex flex-col items-center w-full space-y-4"
                   >
                     <div className="relative p-1.5 bg-white rounded-2xl shadow-lg border border-slate-100 w-full max-w-[260px] flex items-center justify-center">
-                      <img
+                      <ImageWithFallback
                         src={qrData?.qrImage}
                         alt="Razorpay QR"
                         className="w-full h-auto object-contain rounded-xl"

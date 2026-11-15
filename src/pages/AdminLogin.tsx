@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import logo from "@/assets/New Greenway Trust Logo.jpg";
 import { toast } from "react-toastify";
-
-const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 const AdminLogin = () => {
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
@@ -18,7 +17,7 @@ const AdminLogin = () => {
   const handleLogin = async () => {
   try {
     setIsLoading(true);
-    const res = await api.post(`${API_BASE}/admins/login`, loginForm);
+    const res = await api.post("/admins/login", loginForm);
 
     // Store token & profile immediately
     localStorage.setItem("token", res.data.token);
@@ -43,7 +42,7 @@ const AdminLogin = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <img src={logo} alt="GreenWay Trust" className="h-16 w-16" />
+            <ImageWithFallback src={logo} alt="GreenWay Trust" className="h-16 w-16" />
           </div>
           <h1 className="text-2xl font-bold gradient-text">GreenWay Trust</h1>
           <p className="text-muted-foreground mt-2">Admin Dashboard Login</p>

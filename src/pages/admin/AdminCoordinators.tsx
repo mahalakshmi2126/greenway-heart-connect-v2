@@ -19,7 +19,9 @@ import { Plus, Trash2, Upload, Edit, Eye } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import heroBackground from "@/assets/Photos/Main1.jpg";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -100,7 +102,9 @@ const AdminCoordinators = () => {
       role: coordinator.role,
       order: String(coordinator.order || 0),
     });
-    setPreview(coordinator.imageUrl || null);
+    setPreview(
+      coordinator.imageUrl ? getEventImageUrl(coordinator.imageUrl) : null
+    );
     setImageFile(null);
     setIsEditOpen(true);
   };
@@ -277,7 +281,7 @@ const AdminCoordinators = () => {
                       />
                       {preview && (
                         <div className="mt-2 relative w-32 h-32 mx-auto rounded-full overflow-hidden border border-primary/20">
-                          <img
+                          <ImageWithFallback
                             src={preview}
                             alt="Preview"
                             className="w-full h-full object-cover"
@@ -361,8 +365,8 @@ const AdminCoordinators = () => {
                       <CardContent className="p-6 text-center flex-grow flex flex-col items-center justify-between">
                         <div className="flex flex-col items-center">
                           {member.imageUrl ? (
-                            <img
-                              src={member.imageUrl}
+                            <ImageWithFallback
+                              src={getEventImageUrl(member.imageUrl)}
                               alt={member.name}
                               className="w-28 h-28 rounded-full object-cover border-2 border-primary/20 mb-4"
                             />
@@ -423,7 +427,7 @@ const AdminCoordinators = () => {
                     />
                     {preview && (
                       <div className="mt-2 relative w-32 h-32 mx-auto rounded-full overflow-hidden border border-primary/20">
-                        <img
+                        <ImageWithFallback
                           src={preview}
                           alt="Preview"
                           className="w-full h-full object-cover"

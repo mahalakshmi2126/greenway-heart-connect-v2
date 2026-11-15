@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import logo from "@/assets/New Greenway Trust Logo.jpg";
 import axios from "axios";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
 interface NavigationProps {
   isAdmin?: boolean;
@@ -33,7 +34,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
 
   const publicNavigation = [
     { name: "Home", path: "/" },
-    { name: "About", path: "/about" },
+    { name: "About Us", path: "/about" },
     { name: "Programs", path: "/programs" },
     {
       name: "Registration",
@@ -74,7 +75,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
 
   const fetchResults = async (query: string) => {
     try {
-      const res = await axios.get(`${API_BASE}/search?query=${query}`);
+      const res = await axios.get(`${API_BASE}/search`, { params: { query } });
       setSearchResults(res.data);
     } catch (err) {
       console.error("Search failed:", err);
@@ -84,24 +85,24 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
 
   return (
     <nav className="bg-background/95 backdrop-blur-sm border-b sticky top-0 z-50 w-full">
-      <div className="container flex items-center justify-between h-20 px-4 md:px-6">
+      <div className="container flex items-center justify-between min-h-16 gap-5 px-3 sm:px-4 lg:px-5">
         {/* Logo */}
         <Link
           to={logoPath}
-          className="flex items-center space-x-2 hover:scale-105 transition-all duration-300 mr-4 md:mr-8"
+          className="flex min-w-0 shrink-0 items-center gap-2 transition-transform duration-300 hover:scale-[1.02] xl:mr-2"
         >
-          <img
+          <ImageWithFallback
             src={logo}
             alt="GreenWay Trust"
-            className="h-20 w-20 object-contain hover:animate-pulse shrink-0"
+            className="h-12 w-12 sm:h-14 sm:w-14 object-contain shrink-0"
           />
-          <span className="text-lg md:text-xl font-bold gradient-text whitespace-nowrap">
+          <span className="text-sm sm:text-base lg:text-lg font-bold gradient-text whitespace-nowrap">
             Greenway Trust
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-x-6">
+        <div className="hidden lg:flex min-w-0 flex-1 items-center justify-center gap-x-3 xl:gap-x-4">
           {navigation.map((item) => (
             item.children ? (
               <div key={item.name} className="relative group">
@@ -124,7 +125,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
               <Link
                 key={item.name}
                 to={item.path!}
-                className={`nav-link transition-all duration-300 hover:text-primary hover:scale-105 ${isActive(item.path!)
+                className={`nav-link whitespace-nowrap text-sm transition-all duration-300 hover:text-primary hover:scale-105 ${isActive(item.path!)
                   ? "text-primary font-semibold"
                   : "text-muted-foreground"
                   }`}
@@ -136,7 +137,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
         </div>
 
         {/* Right Side Actions (Desktop) */}
-        <div className="hidden md:flex items-center gap-x-3 ml-2 md:ml-6">
+        <div className="hidden lg:flex shrink-0 items-center gap-x-2 xl:gap-x-3 ml-1">
           {!isAdmin ? (
             <>
               <Button variant="outline" asChild className="btn-hover">
@@ -217,7 +218,9 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="md:hidden p-2 text-muted-foreground hover:text-primary transition-colors"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          className="lg:hidden shrink-0 p-2 text-muted-foreground hover:text-primary transition-colors"
         >
           {isMenuOpen ? (
             <X className="w-6 h-6" />
@@ -229,7 +232,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden py-4 border-t animate-fade-in-up bg-background">
+        <div className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto py-4 border-t animate-fade-in-up bg-background">
           <div className="flex flex-col space-y-4 px-4">
             {navigation.map((item) => (
               item.children ? (

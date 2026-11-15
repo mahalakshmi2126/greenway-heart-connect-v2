@@ -106,9 +106,9 @@ const Contact = () => {
       {/* Contact Section */}
       <section className="py-12 md:py-20 px-4">
         <div className="max-w-7xl mx-auto w-full">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-12">
+          <div className="grid min-w-0 lg:grid-cols-2 gap-10 lg:gap-12">
             {/* Contact Information */}
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-6">
                 Get in Touch
               </h2>
@@ -169,11 +169,11 @@ const Contact = () => {
                       <div className="bg-primary/10 p-3 rounded-lg shrink-0">
                         {item.icon}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <h3 className="font-semibold text-primary mb-1">
                           {item.title}
                         </h3>
-                        <p className="text-muted-foreground text-sm md:text-base">
+                        <p className="text-muted-foreground text-sm md:text-base break-words">
                           {item.text}
                         </p>
                       </div>
@@ -187,8 +187,8 @@ const Contact = () => {
                 <div className="rounded-lg overflow-hidden shadow-md h-48 md:h-64">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d14793.126153691494!2d78.71295144522558!3d12.791826050114008!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sNO.10%2C%20Municipal%20Complex%2C%20New%20Bus%20Stand%2C%20Ambur%2C%20Tirupattur%2C%20Tamil%20Nadu%20635802!5e1!3m2!1sen!2sin!4v1758282396862!5m2!1sen!2sin"
-                    width="600"
                     height="450"
+                    className="w-full max-w-full"
                     style={{ border: 0 }} // ✅ Correct way
                     allowFullScreen // ✅ no need quotes
                     loading="lazy"

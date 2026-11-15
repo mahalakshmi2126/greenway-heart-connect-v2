@@ -11,6 +11,8 @@ import { ArrowRight, Calendar, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import ImageWithFallback from "@/components/ImageWithFallback";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -28,9 +30,12 @@ const BlogPreview = () => {
           `${API_BASE}/blogs/get`
         );
         const postsData = Array.isArray(response.data) ? response.data : [];
-        const sorted = [...postsData].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-        const recentPosts = sorted.slice(0, 3);
-        setPosts(recentPosts);
+   const sorted = [...postsData].sort(
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+);
+
+const recentPosts = sorted.slice(0, 3);
+setPosts(recentPosts);
       } catch (err) {
         setError("Failed to fetch blog posts. Please try again later.");
       } finally {
@@ -93,24 +98,17 @@ const BlogPreview = () => {
               <Card className="overflow-hidden h-full flex flex-col">
                 {/* Image */}
                 <div className="relative h-40 sm:h-48 md:h-56 overflow-hidden bg-muted">
-                  <img
-                    src={
-                      post.image?.startsWith("http")
-                        ? post.image
-                        : `${API_BASE}/${post.image}`
-                    }
+                  <ImageWithFallback
+                    src={getEventImageUrl(post.image)}
                     alt={post.title}
                     className="w-full h-full object-cover"
                     loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = "/fallback-image.jpg";
-                    }}
                   />
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-accent text-accent-foreground px-3 py-1 rounded-full text-xs font-semibold">
-                      {post.category}
-                    </span>
-                  </div>
+              <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-10 max-w-[calc(100%-16px)] sm:max-w-[calc(100%-32px)]">
+  <span className="inline-block max-w-full truncate rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-accent-foreground shadow-md sm:px-3 sm:py-1.5 sm:text-xs">
+    {post.category}
+  </span>
+</div>
                 </div>
 
                 {/* Title */}

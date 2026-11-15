@@ -21,7 +21,9 @@ import { Plus, Edit, Trash2, Calendar, User, Eye } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import heroBackground from "@/assets/Photos/Main2.jpg";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -213,7 +215,7 @@ const AdminBlog = () => {
       date: blog.date ? new Date(blog.date).toISOString().split("T")[0] : "",
     });
     setImage(null);
-    setPreviewImage(blog.image || null);
+    setPreviewImage(blog.image ? getEventImageUrl(blog.image) : null);
     setIsEditOpen(true);
   };
 
@@ -367,170 +369,210 @@ const AdminBlog = () => {
           transition={{ duration: 0.6 }}
         >
           {/* Header */}
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h2 className="text-2xl font-semibold">All Blog Posts</h2>
-              <p className="text-muted-foreground">
-                Create, edit, and manage all blog posts
-              </p>
-            </div>
+        
+<div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+  {/* Heading */}
+  <div>
+    <h2 className="text-xl font-semibold sm:text-2xl">
+      All Blog Posts
+    </h2>
+    <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+      Create, edit, and manage all blog posts
+    </p>
+  </div>
 
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-              <DialogTrigger asChild>
-                <Button className="btn-hover">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create Blog Post
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Create New Blog Post</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="title">Title</Label>
-                    <Input
-                      id="title"
-                      value={newBlog.title}
-                      onChange={(e) =>
-                        setNewBlog((prev) => ({
-                          ...prev,
-                          title: e.target.value,
-                        }))
-                      }
-                      placeholder="Enter blog title"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="excerpt">Excerpt</Label>
-                    <Textarea
-                      id="excerpt"
-                      value={newBlog.excerpt}
-                      onChange={(e) =>
-                        setNewBlog((prev) => ({
-                          ...prev,
-                          excerpt: e.target.value,
-                        }))
-                      }
-                      placeholder="Brief description of the blog post"
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="content">Content</Label>
-                    <Textarea
-                      id="content"
-                      value={newBlog.content}
-                      onChange={(e) =>
-                        setNewBlog((prev) => ({
-                          ...prev,
-                          content: e.target.value,
-                        }))
-                      }
-                      placeholder="Paste content here. Lists (•) and short headings will be auto-formatted to HTML."
-                      rows={6}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="author">Author</Label>
-                      <Input
-                        id="author"
-                        value={newBlog.author}
-                        onChange={(e) =>
-                          setNewBlog((prev) => ({
-                            ...prev,
-                            author: e.target.value,
-                          }))
-                        }
-                        placeholder="Author name"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="category">Category</Label>
-                      <select
-                        id="category"
-                        value={newBlog.category}
-                        onChange={(e) =>
-                          setNewBlog((prev) => ({
-                            ...prev,
-                            category: e.target.value,
-                          }))
-                        }
-                        className="w-full p-2 border rounded-md"
-                      >
-                        <option value="">Select Category</option>
-                        {categories.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="status">Status</Label>
-                    <select
-                      id="status"
-                      value={newBlog.status}
-                      onChange={(e) =>
-                        setNewBlog((prev) => ({
-                          ...prev,
-                          status: e.target.value,
-                        }))
-                      }
-                      className="w-full p-2 border rounded-md"
-                    >
-                      {statuses.map((status) => (
-                        <option key={status} value={status}>
-                          {status.charAt(0).toUpperCase() + status.slice(1)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <Label htmlFor="date">Date</Label>
-                    <Input
-                      id="date"
-                      type="date"
-                      value={newBlog.date}
-                      onChange={(e) =>
-                        setNewBlog((prev) => ({
-                          ...prev,
-                          date: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                  <div className="col-span-2">
-                    <Label htmlFor="image">Blog Image</Label>
-                    <Input
-                      id="image"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                    />
-                    {previewImage && (
-                      <img
-                        src={previewImage}
-                        alt="Preview"
-                        className="mt-2 w-32 h-32 object-cover"
-                      />
-                    )}
-                  </div>
-                </div>
-                <div className="flex justify-end space-x-2 mt-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsCreateOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button onClick={handleCreateBlog}>Create Blog Post</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+  {/* Create Blog Button */}
+  <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+    <DialogTrigger asChild>
+      <Button className="btn-hover w-full sm:w-auto">
+        <Plus className="mr-2 h-4 w-4" />
+        Create Blog Post
+      </Button>
+    </DialogTrigger>
+
+    <DialogContent className="w-[calc(100%-24px)] max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl p-4 sm:p-6">
+      <DialogHeader>
+        <DialogTitle className="text-lg sm:text-xl">
+          Create New Blog Post
+        </DialogTitle>
+      </DialogHeader>
+
+      <div className="space-y-4">
+        {/* Title */}
+        <div className="space-y-2">
+          <Label htmlFor="title">Title</Label>
+          <Input
+            id="title"
+            value={newBlog.title}
+            onChange={(e) =>
+              setNewBlog((prev) => ({
+                ...prev,
+                title: e.target.value,
+              }))
+            }
+            placeholder="Enter blog title"
+            className="w-full"
+          />
+        </div>
+
+        {/* Excerpt */}
+        <div className="space-y-2">
+          <Label htmlFor="excerpt">Excerpt</Label>
+          <Textarea
+            id="excerpt"
+            value={newBlog.excerpt}
+            onChange={(e) =>
+              setNewBlog((prev) => ({
+                ...prev,
+                excerpt: e.target.value,
+              }))
+            }
+            placeholder="Brief description of the blog post"
+            rows={3}
+            className="w-full resize-y"
+          />
+        </div>
+
+        {/* Content */}
+        <div className="space-y-2">
+          <Label htmlFor="content">Content</Label>
+          <Textarea
+            id="content"
+            value={newBlog.content}
+            onChange={(e) =>
+              setNewBlog((prev) => ({
+                ...prev,
+                content: e.target.value,
+              }))
+            }
+            placeholder="Paste content here. Lists (•) and short headings will be auto-formatted to HTML."
+            rows={6}
+            className="w-full resize-y"
+          />
+        </div>
+
+        {/* Author and Category */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="author">Author</Label>
+            <Input
+              id="author"
+              value={newBlog.author}
+              onChange={(e) =>
+                setNewBlog((prev) => ({
+                  ...prev,
+                  author: e.target.value,
+                }))
+              }
+              placeholder="Author name"
+              className="w-full"
+            />
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <select
+              id="category"
+              value={newBlog.category}
+              onChange={(e) =>
+                setNewBlog((prev) => ({
+                  ...prev,
+                  category: e.target.value,
+                }))
+              }
+              className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="">Select Category</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Status */}
+        <div className="space-y-2">
+          <Label htmlFor="status">Status</Label>
+          <select
+            id="status"
+            value={newBlog.status}
+            onChange={(e) =>
+              setNewBlog((prev) => ({
+                ...prev,
+                status: e.target.value,
+              }))
+            }
+            className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {status.charAt(0).toUpperCase() + status.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Date */}
+        <div className="space-y-2">
+          <Label htmlFor="date">Date</Label>
+          <Input
+            id="date"
+            type="date"
+            value={newBlog.date}
+            onChange={(e) =>
+              setNewBlog((prev) => ({
+                ...prev,
+                date: e.target.value,
+              }))
+            }
+            className="w-full"
+          />
+        </div>
+
+        {/* Blog Image */}
+        <div className="space-y-2">
+          <Label htmlFor="image">Blog Image</Label>
+          <Input
+            id="image"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="w-full text-xs sm:text-sm"
+          />
+
+          {previewImage && (
+            <ImageWithFallback
+              src={previewImage}
+              alt="Blog image preview"
+              className="mt-2 h-32 w-32 rounded-lg border object-cover sm:h-40 sm:w-40"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button
+          variant="outline"
+          className="w-full sm:w-auto"
+          onClick={() => setIsCreateOpen(false)}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          className="w-full sm:w-auto"
+          onClick={handleCreateBlog}
+        >
+          Create Blog Post
+        </Button>
+      </div>
+    </DialogContent>
+  </Dialog>
+</div>
+
 
           {/* Blog Posts Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -543,8 +585,8 @@ const AdminBlog = () => {
               >
                 <Card className="overflow-hidden h-full">
                   <div className="relative h-48">
-                    <img
-                      src={blog.image}
+                    <ImageWithFallback
+                      src={getEventImageUrl(blog.image)}
                       alt={blog.title}
                       className="w-full h-full object-cover"
                     />
@@ -727,7 +769,7 @@ const AdminBlog = () => {
                 <div className="col-span-2">
                   <Label htmlFor="edit-image">Blog Image</Label>
                   {previewImage && (
-                    <img
+                    <ImageWithFallback
                       src={previewImage}
                       alt="Current or Preview"
                       className="mt-2 w-32 h-32 object-cover"
@@ -759,8 +801,8 @@ const AdminBlog = () => {
                 <DialogTitle>{selectedBlog?.title}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 p-4">
-                <img
-                  src={selectedBlog?.image}
+                <ImageWithFallback
+                  src={getEventImageUrl(selectedBlog?.image)}
                   alt={selectedBlog?.title}
                   className="w-full h-64 object-cover rounded"
                 />

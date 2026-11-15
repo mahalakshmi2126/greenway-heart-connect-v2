@@ -398,7 +398,7 @@ const AdminDonate = () => {
               </DialogHeader>
               {selectedDonation && (
                 <div className="space-y-6">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <h3 className="font-semibold text-primary mb-2">
                         Donor Information
@@ -456,7 +456,7 @@ const AdminDonate = () => {
                         Payment Information
                       </h3>
                       <div className="space-y-2 text-sm">
-                        <div>
+                        <div className="break-all">
                           <strong>Transaction ID:</strong>{" "}
                           {selectedDonation.transactionId}
                         </div>

@@ -10,6 +10,8 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import blogBanner from "@/assets/Blog.jpg.jpeg";
 import axios from "axios";
+import ImageWithFallback from "@/components/ImageWithFallback";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const Blog = () => {
   const { id } = useParams();
@@ -246,8 +248,8 @@ const Blog = () => {
                 </div>
               </div>
               <div className="mb-8">
-                <img
-                  src={post.image}
+                <ImageWithFallback
+                  src={getEventImageUrl(post.image)}
                   alt={post.title}
                   className="w-full h-64 md:h-96 object-cover rounded-lg"
                   loading="lazy"
@@ -339,8 +341,8 @@ const Blog = () => {
                 >
                   <Card className="donation-card overflow-hidden h-full">
                     <div className="relative h-48 overflow-hidden bg-muted">
-                      <img
-                        src={post.image}
+                      <ImageWithFallback
+                        src={getEventImageUrl(post.image)}
                         alt={post.title}
                         className="w-full h-full object-cover"
                         loading="lazy"

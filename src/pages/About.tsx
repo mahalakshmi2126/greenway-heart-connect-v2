@@ -1,23 +1,28 @@
 import React, { useState, useEffect } from "react";
 import Navigation from "@/components/Navigation";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import { motion } from "framer-motion";
 import Footer from "@/components/Footer";
+import { getEventImageUrl } from "@/lib/eventUtils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Users,
   Award,
-  Heart,
-  Target,
   ChevronLeft,
   ChevronRight,
+  Trophy,
+  HeartPulse,
+  Lightbulb,
+  Leaf,
+  
 } from "lucide-react";
 import axios from "axios";
 import wheelchairSupport from "@/assets/Photos/Main3.jpg";
 import about from "@/assets/about.jpg";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
 
 const About = () => {
   const [currentVolPage, setCurrentVolPage] = useState(0);
@@ -172,7 +177,7 @@ const About = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               viewport={{ once: true }}
             >
-              <img
+              <ImageWithFallback
                 src={about}
                 alt="Welcome to GreenWay Trust"
                 className="rounded-2xl shadow-xl w-full"
@@ -243,7 +248,309 @@ const About = () => {
           </div>
         </div>
       </motion.section>
+      
 
+
+
+{/* Why GreenWay Trust */}
+<section className="py-10 md:py-14 bg-muted/30">
+  <div className="container px-4">
+
+    <div className="text-center mb-8">
+      <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">
+        Why GreenWay Trust?
+      </h2>
+      <p className="text-sm md:text-base text-muted-foreground">
+        Building an inclusive, independent and sustainable future.
+      </p>
+    </div>
+
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      {[
+        {
+          icon: Trophy,
+          text: "Empowering persons with disabilities to compete, excel, and lead through structured para sports opportunities."
+        },
+        {
+          icon: HeartPulse,
+          text: "Connecting persons with disabilities to essential medical, rehabilitation, and assistive support for independent living."
+        },
+        {
+          icon: Lightbulb,
+          text: "Building confidence, skills, and self-reliance to enable dignified and inclusive lives."
+        },
+        {
+          icon: Users,
+          text: "Creating awareness and inclusion by engaging families, institutions, and the wider community."
+        },
+        {
+          icon: Leaf,
+          text: "Promoting sustainable and responsible practices for a healthier and inclusive future."
+        }
+      ].map((item, index) => {
+        const Icon = item.icon;
+
+        return (
+          <div
+            key={index}
+            className="flex items-start gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-colors"
+          >
+            <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Icon className="w-5 h-5 text-primary" />
+            </div>
+
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+              {item.text}
+            </p>
+          </div>
+        );
+      })}
+
+    </div>
+  </div>
+</section>
+
+          {/* Board of Trustees Section */}
+  
+<motion.section
+  className="section-padding bg-muted/30"
+  initial={{ opacity: 0, y: 30 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6 }}
+  viewport={{ once: true }}
+>
+  <div className="container mx-auto px-4 sm:px-6">
+
+    {/* Section Header */}
+    <motion.div
+      className="text-center mb-8 sm:mb-12"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+    >
+      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-3 sm:mb-4">
+        Board of Trustees / Office Bearers
+      </h2>
+
+      <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
+        Our trustees are practitioners and community leaders who work
+        closely with beneficiaries. Rather than symbolic positions, each
+        trustee plays an active role in planning and implementing Greenway
+        Trust’s programmes on the ground.
+      </p>
+    </motion.div>
+
+    {/* Responsive Trustee Cards */}
+    {loadingTrustees ? (
+      <div className="text-center text-muted-foreground py-10 animate-pulse">
+        Loading Board of Trustees...
+      </div>
+    ) : trustees.length === 0 ? (
+      <div className="text-center text-muted-foreground py-10">
+        No Board of Trustees configured.
+      </div>
+    ) : (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+        {trustees.map((member, index) => (
+          <motion.div
+            key={member.id ?? index}
+            className="h-full min-w-0"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.4,
+              delay: (index % 3) * 0.1,
+            }}
+            viewport={{ once: true }}
+          >
+            <Card className="donation-card h-full flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lg">
+              <CardContent className="p-4 sm:p-5 md:p-6 flex flex-col flex-grow">
+
+                {/* Profile */}
+                <div className="flex items-start gap-3 sm:gap-4 mb-4">
+
+                  {member.imageUrl ? (
+                    <ImageWithFallback
+                      src={getEventImageUrl(member.imageUrl)}
+                      alt={member.name}
+                      loading="lazy"
+                      className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border-2 border-primary/20"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-2xl">
+                      {member.name
+                        ? member.name.substring(0, 2).toUpperCase()
+                        : "GW"}
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1 pt-1">
+                    <h3 className="font-bold text-base sm:text-lg md:text-xl text-primary leading-snug break-words">
+                      {member.name}
+                    </h3>
+
+                    <div className="font-semibold text-sm sm:text-base text-foreground/90 mt-1.5 break-words">
+                      {member.role}
+                    </div>
+
+                    {member.subRole && (
+                      <div className="text-xs sm:text-sm text-primary italic mt-1 leading-snug break-words">
+                        {member.subRole}
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+
+                {/* Biography */}
+                <p className="text-muted-foreground text-sm leading-relaxed text-left sm:text-justify flex-grow whitespace-pre-line break-words">
+                  {member.bio}
+                </p>
+
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+    )}
+
+  </div>
+</motion.section>
+
+        
+      {/* Coordinators Section */}
+      <motion.section
+        className="section-padding"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true }}
+      >
+        <div className="container">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
+              Meet our Team Co-ordinators
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-4xl mx-auto">
+              All coordinators of Greenway Trust serve on a voluntary basis,
+              contributing their time, skills, and professional expertise
+              without remuneration, and working closely with beneficiaries to
+              support the planning, implementation, and delivery of the Trust’s
+              programmes.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, staggerChildren: 0.1 }}
+            viewport={{ once: true }}
+          >
+            {loadingCoordinators ? (
+              <div className="col-span-full py-12 text-center text-muted-foreground animate-pulse">
+                Loading coordinators list...
+              </div>
+            ) : currentCoordinators.length === 0 ? (
+              <div className="col-span-full py-12 text-center text-muted-foreground">
+                No active coordinators at the moment.
+              </div>
+            ) : (
+              currentCoordinators.map((coordinator, index) => (
+                <motion.div
+                  key={coordinator._id || index}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                >
+                  <Card className="donation-card text-center h-full hover:shadow-lg transition-all duration-300">
+                    <CardContent className="p-6">
+                      {coordinator.imageUrl ? (
+                        <ImageWithFallback
+                          src={getEventImageUrl(coordinator.imageUrl)}
+                          alt={coordinator.name}
+                          className="w-28 h-28 rounded-xl object-cover border-2 border-primary/20 mx-auto mb-4"
+                        />
+                      ) : (
+                        <div className="w-28 h-28 bg-primary/10 rounded-xl flex items-center justify-center text-primary font-bold text-2xl mx-auto mb-4">
+                          {coordinator.name ? coordinator.name.substring(0, 2).toUpperCase() : "GW"}
+                        </div>
+                      )}
+                      <h3 className="font-semibold text-lg text-primary mb-2">
+                        {coordinator.name}
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        {coordinator.role}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))
+            )}
+          </motion.div>
+
+          {/* Pagination for Coordinators */}
+          {coordinatorTotalPages > 1 && (
+            <motion.div
+              className="flex flex-wrap justify-center items-center gap-2 mt-8"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              viewport={{ once: true }}
+            >
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCoordinatorPageChange(coordinatorPage - 1)}
+                disabled={coordinatorPage === 0}
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Previous
+              </Button>
+              <div className="flex space-x-1">
+                {Array.from({ length: coordinatorTotalPages }, (_, i) => (
+                  <Button
+                    key={i}
+                    variant={coordinatorPage === i ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => handleCoordinatorPageChange(i)}
+                  >
+                    {i + 1}
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCoordinatorPageChange(coordinatorPage + 1)}
+                disabled={coordinatorPage === coordinatorTotalPages - 1}
+              >
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </motion.div>
+          )}
+          <motion.p
+            className="text-center text-sm text-muted-foreground mt-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            viewport={{ once: true }}
+          >
+            Page {coordinatorPage + 1} of {coordinatorTotalPages} | Showing{" "}
+            {currentCoordinators.length} of {coordinators.length} coordinators
+          </motion.p>
+        </div>
+      </motion.section>
       {/* Meet Our Volunteers */}
       <motion.section
         className="section-padding bg-muted/30"
@@ -323,7 +630,7 @@ const About = () => {
           {/* Pagination for Volunteers */}
           {volTotalPages > 1 && (
             <motion.div
-              className="flex justify-center items-center space-x-2 mb-4"
+              className="flex flex-wrap justify-center items-center gap-2 mb-4"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
@@ -374,235 +681,7 @@ const About = () => {
         </div>
       </motion.section>
 
-      {/* Board of Trustees Section */}
-      <motion.section
-        className="section-padding bg-muted/30"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-      >
-        <div className="container">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
-              Board of Trustees / Office Bearers
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-4xl mx-auto">
-              Our trustees are practitioners and community leaders who work
-              closely with beneficiaries. Rather than symbolic positions, each
-              trustee plays an active role in planning and implementing Greenway
-              Trust’s programmes on the ground.
-            </p>
-          </motion.div>
-
-          {/* Marquee Container */}
-          <div className="relative w-full overflow-hidden mb-8 group">
-            {/* Inline styles for the marquee animation */}
-            <style>{`
-              @keyframes marquee {
-                0% { transform: translateX(0); }
-                100% { transform: translateX(-50%); }
-              }
-              .animate-marquee {
-                animation: marquee 60s linear infinite;
-              }
-              .group:hover .animate-marquee {
-                animation-play-state: paused;
-              }
-            `}</style>
-            <div className="flex gap-6 w-max animate-marquee hover:[animation-play-state:paused]">
-              {loadingTrustees ? (
-                <div className="w-full text-center text-muted-foreground py-12 animate-pulse">
-                  Loading Board of Trustees...
-                </div>
-              ) : trustees.length === 0 ? (
-                <div className="w-full text-center text-muted-foreground py-12">
-                  No Board of Trustees configured.
-                </div>
-              ) : (
-                [...trustees, ...trustees].map((member, index) => (
-                  <div
-                    key={index}
-                    className="w-[350px] md:w-[450px] flex-shrink-0 h-full"
-                  >
-                    <Card className="donation-card h-full flex flex-col hover:shadow-lg transition-all duration-300">
-                      <CardContent className="p-6 text-left flex-grow">
-                        <div className="flex items-start gap-4 mb-4">
-                          {member.imageUrl ? (
-                            <img
-                              src={member.imageUrl}
-                              alt={member.name} 
-                              className="w-28 h-28 min-w-[7rem] rounded-xl object-cover border-2 border-primary/20 flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-28 h-28 min-w-[7rem] bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-primary-foreground font-bold text-3xl flex-shrink-0">
-                              {member.name ? member.name.substring(0, 2).toUpperCase() : "GW"}
-                            </div>
-                          )}
-                          <div>
-                            <h3 className="font-bold text-xl text-primary leading-tight">
-                              {member.name}
-                            </h3>
-                            <div className="font-semibold text-foreground/90 mt-1">
-                              {member.role}
-                            </div>
-                            {member.subRole && (
-                              <div className="text-sm text-primary italic mt-1 leading-snug">
-                                {member.subRole}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed text-sm text-justify">
-                          {member.bio}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Coordinators Section */}
-      <motion.section
-        className="section-padding"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-      >
-        <div className="container">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
-              Meet our Team Co-ordinators
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-4xl mx-auto">
-              All coordinators of Greenway Trust serve on a voluntary basis,
-              contributing their time, skills, and professional expertise
-              without remuneration, and working closely with beneficiaries to
-              support the planning, implementation, and delivery of the Trust’s
-              programmes.
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, staggerChildren: 0.1 }}
-            viewport={{ once: true }}
-          >
-            {loadingCoordinators ? (
-              <div className="col-span-full py-12 text-center text-muted-foreground animate-pulse">
-                Loading coordinators list...
-              </div>
-            ) : currentCoordinators.length === 0 ? (
-              <div className="col-span-full py-12 text-center text-muted-foreground">
-                No active coordinators at the moment.
-              </div>
-            ) : (
-              currentCoordinators.map((coordinator, index) => (
-                <motion.div
-                  key={coordinator._id || index}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Card className="donation-card text-center h-full hover:shadow-lg transition-all duration-300">
-                    <CardContent className="p-6">
-                      {coordinator.imageUrl ? (
-                        <img
-                          src={coordinator.imageUrl}
-                          alt={coordinator.name}
-                          className="w-28 h-28 rounded-xl object-cover border-2 border-primary/20 mx-auto mb-4"
-                        />
-                      ) : (
-                        <div className="w-28 h-28 bg-primary/10 rounded-xl flex items-center justify-center text-primary font-bold text-2xl mx-auto mb-4">
-                          {coordinator.name ? coordinator.name.substring(0, 2).toUpperCase() : "GW"}
-                        </div>
-                      )}
-                      <h3 className="font-semibold text-lg text-primary mb-2">
-                        {coordinator.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {coordinator.role}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))
-            )}
-          </motion.div>
-
-          {/* Pagination for Coordinators */}
-          {coordinatorTotalPages > 1 && (
-            <motion.div
-              className="flex justify-center items-center space-x-2 mt-8"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              viewport={{ once: true }}
-            >
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleCoordinatorPageChange(coordinatorPage - 1)}
-                disabled={coordinatorPage === 0}
-              >
-                <ChevronLeft className="w-4 h-4 mr-1" />
-                Previous
-              </Button>
-              <div className="flex space-x-1">
-                {Array.from({ length: coordinatorTotalPages }, (_, i) => (
-                  <Button
-                    key={i}
-                    variant={coordinatorPage === i ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => handleCoordinatorPageChange(i)}
-                  >
-                    {i + 1}
-                  </Button>
-                ))}
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleCoordinatorPageChange(coordinatorPage + 1)}
-                disabled={coordinatorPage === coordinatorTotalPages - 1}
-              >
-                Next
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </motion.div>
-          )}
-          <motion.p
-            className="text-center text-sm text-muted-foreground mt-4"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            viewport={{ once: true }}
-          >
-            Page {coordinatorPage + 1} of {coordinatorTotalPages} | Showing{" "}
-            {currentCoordinators.length} of {coordinators.length} coordinators
-          </motion.p>
-        </div>
-      </motion.section>
+    
 
       <Footer />
     </div>

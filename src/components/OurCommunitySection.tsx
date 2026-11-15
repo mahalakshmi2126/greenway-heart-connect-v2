@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import { Button } from "@/components/ui/button";
 import { Instagram } from "lucide-react";
 import communityEventImg from "../assets/community-event.jpg";
@@ -21,7 +22,7 @@ const OurCommunitySection = () => {
 
   return (
     <section className="section-padding bg-background">
-      <div className="container">
+      {/* <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -45,7 +46,7 @@ const OurCommunitySection = () => {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               className="relative group overflow-hidden rounded-lg aspect-square"
             >
-              <img 
+              <ImageWithFallback 
                 src={photo.url} 
                 alt={photo.title}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
@@ -72,7 +73,7 @@ const OurCommunitySection = () => {
             Follow @GreenWay Trust
           </Button>
         </motion.div>
-      </div>
+      </div> */}
     </section>
   );
 };

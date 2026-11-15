@@ -248,11 +248,28 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Clock, Users, ArrowRight } from "lucide-react";
 import JoinEventDialog from "./JoinEventDialog";
 import axios from "axios";
+import { getGoogleFormUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
+interface PreviewEvent {
+  _id: string;
+  id?: number;
+  title: string;
+  date: string;
+  endDate?: string;
+  time?: string;
+  location?: string;
+  status: string;
+  category?: string;
+  description?: string;
+  attendees: number;
+  maxAttendees: number;
+  googleFormUrl?: string;
+}
+
 const EventsPreview = () => {
-  const [events, setEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<PreviewEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const isAdmin = Boolean(localStorage.getItem("token"));
@@ -261,13 +278,16 @@ const EventsPreview = () => {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get(
+        const response = await axios.get<PreviewEvent[]>(
           `${API_BASE}/events/get`
         );
         const eventsData = Array.isArray(response.data) ? response.data : [];
-        const sorted = [...eventsData].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-        const latestEvents = sorted.slice(0, 3);
-        setEvents(latestEvents);
+const sorted = [...eventsData].sort(
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+);
+
+const latestEvents = sorted.slice(0, 3);
+setEvents(latestEvents);
       } catch (err) {
         setError("Failed to fetch events. Please try again later.");
         console.error("Error fetching events:", err);
@@ -293,6 +313,26 @@ const EventsPreview = () => {
 
   const getAvailabilityPercentage = (attendees: number, max: number) => {
     return ((max - attendees) / max) * 100;
+  };
+
+  const formatEventDate = (date: string) => {
+    const parsedDate = new Date(date);
+    return Number.isNaN(parsedDate.getTime())
+      ? date
+      : parsedDate.toLocaleDateString([], {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+  };
+
+  const formatEventDateRange = (event: PreviewEvent) => {
+    const startDate = formatEventDate(event.date);
+    const endDate = event.endDate ? formatEventDate(event.endDate) : "";
+
+    return endDate && endDate !== startDate
+      ? `${startDate} - ${endDate}`
+      : startDate;
   };
 
   const handleEventRegistration = (eventId: number) => {
@@ -378,12 +418,16 @@ const EventsPreview = () => {
                   <div className="space-y-2 text-xs md:text-sm">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Calendar className="w-4 h-4 text-primary" />
-                      <span>{new Date(event.date).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" })}</span>
+                      <span>
+                        {formatEventDateRange(event)}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="w-4 h-4 text-primary" />
-                      <span>{event.time}</span>
-                    </div>
+                    {event.time && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Clock className="w-4 h-4 text-primary" />
+                        <span>{event.time}</span>
+                      </div>
+                    )}
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <MapPin className="w-4 h-4 text-primary" />
                       <span>{event.location}</span>
@@ -424,7 +468,7 @@ const EventsPreview = () => {
                   </div> */}
                 </CardContent>
 
-                <CardFooter>
+                <CardFooter className="flex-col gap-2">
                   {isAdmin ? (
                     <Button
                       className="w-full ml-16 sm:w-auto btn-hover"
@@ -433,12 +477,25 @@ const EventsPreview = () => {
                       Manage Program
                     </Button>
                   ) : (
-                    <Button
-                      className="w-full ml-20  sm:w-auto btn-hover"
-                      onClick={() => navigate("/programs")}
-                    >
-                      Read More
-                    </Button>
+                    <>
+                      {getGoogleFormUrl(event.googleFormUrl) && (
+                        <Button asChild className="w-full btn-hover">
+                          <a
+                            href={getGoogleFormUrl(event.googleFormUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Register with Google Form
+                          </a>
+                        </Button>
+                      )}
+                      <Button
+                        className="w-full btn-hover"
+                        onClick={() => navigate("/programs")}
+                      >
+                        Read More
+                      </Button>
+                    </>
                   )}
                 </CardFooter>
               </Card>

@@ -4,11 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { useState } from "react";
+import { Mail, MessageCircle, Phone, MapPin } from "lucide-react";
+import { useState, type MouseEvent } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
+const WHATSAPP_NUMBER = "919626445845"; // Replace with your WhatsApp number
 
 const GetInTouchSection = () => {
   const { toast } = useToast();
@@ -19,8 +19,20 @@ const GetInTouchSection = () => {
     address: "",
     message: "",
   });
-  const [isLoading, setIsLoading] = useState(false);
-
+  const whatsappMessage = [
+    "New contact message for GreenWay Trust",
+    "",
+    `Name: ${form.name.trim()}`,
+    `Email: ${form.email.trim()}`,
+    `Phone: ${form.phone || "Not provided"}`,
+    `Address: ${form.address.trim() || "Not provided"}`,
+    "",
+    "Message:",
+    form.message.trim(),
+  ].join("\n");
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    whatsappMessage
+  )}`;
   const validateForm = () => {
     if (!form.name || !form.email || !form.message) {
       toast({
@@ -38,11 +50,11 @@ const GetInTouchSection = () => {
       });
       return false;
     }
-    const emailRegex = /^[\w._%+-]+@(gmail\.com|[\w.-]+\.in)$/i;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(form.email)) {
       toast({
         title: "Invalid Email",
-        description: "Email must end with @gmail.com or .in",
+        description: "Please enter a valid email address",
         variant: "destructive",
       });
       return false;
@@ -58,38 +70,16 @@ const GetInTouchSection = () => {
     return true;
   };
 
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/contact/send`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (data.success) {
-        toast({
-          title: "Message sent! 🎉",
-          description: "We'll get back to you soon",
-        });
-        setForm({ name: "", email: "", phone: "", address: "", message: "" });
-      } else {
-        toast({
-          title: "Failed to send",
-          description: data.message || "Please try again later.",
-          variant: "destructive",
-        });
-      }
-    } catch (err) {
-      toast({
-        title: "Error",
-        description: "Something went wrong while sending the message.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
+  const handleSubmit = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!validateForm()) {
+      event.preventDefault();
+      return;
     }
+
+    toast({
+      title: "Continue in WhatsApp",
+      description: "Review your message in WhatsApp and tap Send to deliver it.",
+    });
   };
 
   return (
@@ -185,8 +175,16 @@ const GetInTouchSection = () => {
                   />
                 </div>
 
-                <Button onClick={handleSubmit} className="w-full btn-hover" disabled={isLoading}>
-                  {isLoading ? "Sending..." : "Send Message"}
+                <Button asChild className="w-full btn-hover">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleSubmit}
+                  >
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    Continue to WhatsApp
+                  </a>
                 </Button>
               </CardContent>
             </Card>

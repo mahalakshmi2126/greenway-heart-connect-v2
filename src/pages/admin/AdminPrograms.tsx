@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE } from "@/api/axios";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,8 +32,15 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import heroBackground from "@/assets/Photos/Main10.jpg";
+import {
+  getEventDateLabel,
+  getEventImageUrl,
+  getGoogleFormUrl,
+} from "@/lib/eventUtils";
+import ImageWithFallback from "@/components/ImageWithFallback";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
+const GOOGLE_FORM_URL_ERROR =
+  "Enter a valid Google Forms link, such as https://forms.gle/...";
 
 const AdminPrograms = () => {
   const navigate = useNavigate();
@@ -51,11 +59,13 @@ const AdminPrograms = () => {
     title: "",
     description: "",
     date: "",
+    endDate: "",
     time: "",
     location: "",
     maxAttendees: 0,
     category: "",
     status: "upcoming",
+    googleFormUrl: "",
   });
   const [newCoreProgram, setNewCoreProgram] = useState({
     title: "",
@@ -63,6 +73,7 @@ const AdminPrograms = () => {
     category: "",
   });
   const [eventImage, setEventImage] = useState(null);
+  const [eventImagePreview, setEventImagePreview] = useState(null);
   const [coreProgramImage, setCoreProgramImage] = useState(null);
   const [coreProgramPreview, setCoreProgramPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -70,6 +81,14 @@ const AdminPrograms = () => {
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [deleteType, setDeleteType] = useState<"event" | "coreProgram" | null>(null);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (eventImagePreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(eventImagePreview);
+      }
+    };
+  }, [eventImagePreview]);
 
   const categories = [
     "All",
@@ -127,11 +146,7 @@ const AdminPrograms = () => {
         setEvents(
           eventsData.map((event) => ({
             ...event,
-            image:
-              event.image ||
-              `https://res.cloudinary.com/<your_cloud_name>/image/upload/vxxxx/${event.title
-                .toLowerCase()
-                .replace(/ /g, "-")}.jpg`,
+            image: getEventImageUrl(event.image) || "/placeholder.svg",
           }))
         );
       } catch (err) {
@@ -175,12 +190,44 @@ const AdminPrograms = () => {
 
   const handleEventImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setEventImage(file);
-    }
+    setEventImage(file || null);
+    setEventImagePreview(
+      file
+        ? URL.createObjectURL(file)
+        : selectedEvent?.image
+          ? getEventImageUrl(selectedEvent.image)
+          : null
+    );
   };
+
+  const validateEventForm = () => {
+    if (!newEvent.date) {
+      toast.error("Please select a start date");
+      return false;
+    }
+
+    if (newEvent.endDate && newEvent.endDate < newEvent.date) {
+      toast.error("The end date must be on or after the start date");
+      return false;
+    }
+
+    if (!newEvent.endDate && !newEvent.time) {
+      toast.error("Please select a time for a single-day event");
+      return false;
+    }
+
+    if (newEvent.googleFormUrl && !getGoogleFormUrl(newEvent.googleFormUrl)) {
+      toast.error(GOOGLE_FORM_URL_ERROR);
+      return false;
+    }
+
+    return true;
+  };
+
   const handleCreateEvent = async () => {
     try {
+      if (!validateEventForm()) return;
+
       if (!eventImage) {
         toast.error("Please select an image");
         return;
@@ -195,6 +242,11 @@ const AdminPrograms = () => {
       formData.append("image", eventImage);
 
       const token = localStorage.getItem("token");
+      if (!token) {
+        toast.error("Please log in to create an event");
+        navigate("/admin/login");
+        return;
+      }
 
       const res = await axios.post(`${API_BASE}/events/create`, formData, {
         headers: {
@@ -208,16 +260,21 @@ const AdminPrograms = () => {
         title: "",
         description: "",
         date: "",
+        endDate: "",
         time: "",
         location: "",
         maxAttendees: 0,
         category: "",
         status: "upcoming",
+        googleFormUrl: "",
       });
       setEventImage(null);
+      setEventImagePreview(null);
       setIsCreateEventOpen(false);
     } catch (err) {
-      toast.error("Error creating event");
+      toast.error(
+        `Error creating event: ${err.response?.data?.message || err.message}`
+      );
       console.error(err);
     }
   };
@@ -284,13 +341,16 @@ const AdminPrograms = () => {
       title: event.title || "",
       description: event.description || "",
       date: event.date || "",
+      endDate: event.endDate || "",
       time: formattedTime,
       location: event.location || "",
       maxAttendees: event.maxAttendees || 0,
       category: event.category || "",
       status: event.status || "upcoming",
+      googleFormUrl: event.googleFormUrl || "",
     });
     setEventImage(null);
+    setEventImagePreview(getEventImageUrl(event.image));
     setIsEditEventOpen(true);
   };
 
@@ -301,12 +361,14 @@ const AdminPrograms = () => {
       description: coreProgram.description || "",
       category: coreProgram.category || coreProgram.title,
     });
-    setCoreProgramPreview(coreProgram.image);
+    setCoreProgramPreview(getEventImageUrl(coreProgram.image));
     setCoreProgramImage(null);
     setIsEditCoreProgramOpen(true);
   };
 
   const handleUpdateEvent = async () => {
+    if (!validateEventForm()) return;
+
     setLoading(true);
     console.time("UpdateEventFrontend");
     try {
@@ -344,6 +406,7 @@ const AdminPrograms = () => {
       setIsEditEventOpen(false);
       setSelectedEvent(null);
       setEventImage(null);
+      setEventImagePreview(null);
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.message || "Unknown error";
@@ -535,7 +598,7 @@ const AdminPrograms = () => {
                         onChange={handleCoreProgramImageChange}
                       />
                       {coreProgramPreview && (
-                        <img
+                        <ImageWithFallback
                           src={coreProgramPreview}
                           alt="Preview"
                           className="mt-2 w-full h-32 object-cover rounded"
@@ -658,8 +721,8 @@ const AdminPrograms = () => {
                       transition={{ duration: 0.4 }}
                     >
                       <div className="relative overflow-hidden rounded-lg aspect-[4/3] cursor-pointer group">
-                        <img
-                          src={program.image}
+                        <ImageWithFallback
+                          src={getEventImageUrl(program.image)}
                           alt={program.title}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                         />
@@ -732,8 +795,8 @@ const AdminPrograms = () => {
                       onChange={handleCoreProgramImageChange}
                     />
                     {coreProgramPreview && (
-                      <img
-                        src={coreProgramPreview}
+                      <ImageWithFallback
+                        src={getEventImageUrl(coreProgramPreview)}
                         alt="Preview"
                         className="mt-2 w-full h-32 object-cover rounded"
                       />
@@ -822,8 +885,8 @@ const AdminPrograms = () => {
                   <DialogTitle>{selectedCoreProgram?.title}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
-                  <img
-                    src={selectedCoreProgram?.image}
+                  <ImageWithFallback
+                    src={getEventImageUrl(selectedCoreProgram?.image)}
                     alt={selectedCoreProgram?.title}
                     className="w-full h-auto rounded"
                   />
@@ -858,7 +921,13 @@ const AdminPrograms = () => {
               </div>
               <Dialog
                 open={isCreateEventOpen}
-                onOpenChange={setIsCreateEventOpen}
+                onOpenChange={(open) => {
+                  setIsCreateEventOpen(open);
+                  if (!open) {
+                    setEventImage(null);
+                    setEventImagePreview(null);
+                  }
+                }}
               >
                 <DialogTrigger asChild>
                   <Button className="btn-hover">
@@ -866,7 +935,7 @@ const AdminPrograms = () => {
                     Create Event
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Create New Event</DialogTitle>
                   </DialogHeader>
@@ -879,6 +948,13 @@ const AdminPrograms = () => {
                         accept="image/*"
                         onChange={handleEventImageChange}
                       />
+                      {eventImagePreview && (
+                        <ImageWithFallback
+                          src={eventImagePreview}
+                          alt="Event image preview"
+                          className="mt-2 h-40 w-full rounded object-cover"
+                        />
+                      )}
                     </div>
                     <Input
                       placeholder="Title"
@@ -899,20 +975,44 @@ const AdminPrograms = () => {
                       }
                       className="col-span-2"
                     />
-                    <Input
-                      type="date"
-                      value={newEvent.date}
-                      onChange={(e) =>
-                        setNewEvent({ ...newEvent, date: e.target.value })
-                      }
-                    />
-                    <Input
-                      type="time"
-                      value={newEvent.time}
-                      onChange={(e) =>
-                        setNewEvent({ ...newEvent, time: e.target.value })
-                      }
-                    />
+                    <div>
+                      <Label htmlFor="event-date">Start Date</Label>
+                      <Input
+                        id="event-date"
+                        type="date"
+                        required
+                        value={newEvent.date}
+                        onChange={(e) =>
+                          setNewEvent({ ...newEvent, date: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="event-end-date">End Date (optional)</Label>
+                      <Input
+                        id="event-end-date"
+                        type="date"
+                        min={newEvent.date || undefined}
+                        value={newEvent.endDate}
+                        onChange={(e) =>
+                          setNewEvent({ ...newEvent, endDate: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <Label htmlFor="event-time">
+                        Time {newEvent.endDate ? "(optional)" : "(required)"}
+                      </Label>
+                      <Input
+                        id="event-time"
+                        type="time"
+                        required={!newEvent.endDate}
+                        value={newEvent.time}
+                        onChange={(e) =>
+                          setNewEvent({ ...newEvent, time: e.target.value })
+                        }
+                      />
+                    </div>
                     <Input
                       placeholder="Location"
                       value={newEvent.location}
@@ -921,7 +1021,7 @@ const AdminPrograms = () => {
                       }
                       className="col-span-2"
                     />
-                    <Input
+                    {/* <Input
                       type="number"
                       placeholder="Max Attendees"
                       value={newEvent.maxAttendees}
@@ -931,15 +1031,47 @@ const AdminPrograms = () => {
                           maxAttendees: Number(e.target.value),
                         })
                       }
-                    />
-                    <Input
-                      type="text"
-                      placeholder="Category"
-                      value={newEvent.category}
-                      onChange={(e) =>
-                        setNewEvent({ ...newEvent, category: e.target.value })
-                      }
-                    />
+                    /> */}
+       <div className="space-y-2">
+  <Label htmlFor="event-category">Category</Label>
+
+  <select
+    id="event-category"
+    value={newEvent.category}
+    onChange={(e) =>
+      setNewEvent({
+        ...newEvent,
+        category: e.target.value,
+      })
+    }
+    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+    required
+  >
+    <option value="" disabled>
+      Select Category
+    </option>
+
+    <option value="Para Sports Development">
+      Para Sports Development
+    </option>
+
+    <option value="Medical Support & Rehabilitation">
+      Medical Support & Rehabilitation
+    </option>
+
+    <option value="Vocational Training & Livelihood Support">
+      Vocational Training & Livelihood Support
+    </option>
+
+    <option value="Community Engagement & Awareness">
+      Community Engagement & Awareness
+    </option>
+
+    <option value="Environmental Sustainability">
+      Environmental Sustainability
+    </option>
+  </select>
+</div>
                     <select
                       value={newEvent.status}
                       onChange={(e) =>
@@ -951,6 +1083,29 @@ const AdminPrograms = () => {
                       <option value="ongoing">Ongoing</option>
                       <option value="completed">Completed</option>
                     </select>
+                    <div className="col-span-2">
+                      <Label htmlFor="event-google-form">
+                        Google Form URL (optional)
+                      </Label>
+                      <Input
+                        id="event-google-form"
+                        type="url"
+                        placeholder="https://forms.gle/..."
+                        value={newEvent.googleFormUrl}
+                        onChange={(e) =>
+                          setNewEvent({
+                            ...newEvent,
+                            googleFormUrl: e.target.value,
+                          })
+                        }
+                      />
+                      {newEvent.googleFormUrl &&
+                        !getGoogleFormUrl(newEvent.googleFormUrl) && (
+                          <p className="mt-1 text-sm text-destructive">
+                            {GOOGLE_FORM_URL_ERROR}
+                          </p>
+                        )}
+                    </div>
                   </div>
                   <div className="flex justify-end mt-4 space-x-2">
                     <Button
@@ -960,13 +1115,16 @@ const AdminPrograms = () => {
                           title: "",
                           description: "",
                           date: "",
+                          endDate: "",
                           time: "",
                           location: "",
                           maxAttendees: 0,
                           category: "",
                           status: "upcoming",
+                          googleFormUrl: "",
                         });
                         setEventImage(null);
+                        setEventImagePreview(null);
                         setIsCreateEventOpen(false);
                       }}
                     >
@@ -986,13 +1144,13 @@ const AdminPrograms = () => {
                     className="donation-card overflow-hidden"
                   >
                     <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={event.image}
+                      <ImageWithFallback
+                        src={getEventImageUrl(event.image) || "/placeholder.svg"}
                         alt={event.title}
                         className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                       <Badge
-                        className={`absolute top-4 left-4 ${getStatusColor(
+                        className={` ${getStatusColor(
                           event.status
                         )}`}
                       >
@@ -1018,12 +1176,16 @@ const AdminPrograms = () => {
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center space-x-2 text-muted-foreground">
                           <Calendar className="w-4 h-4 text-primary" />
-                          <span>{event.date}</span>
+                          <span>
+                            {getEventDateLabel(event.date, event.endDate)}
+                          </span>
                         </div>
-                        <div className="flex items-center space-x-2 text-muted-foreground">
-                          <Clock className="w-4 h-4 text-primary" />
-                          <span>{event.time}</span>
-                        </div>
+                        {event.time && (
+                          <div className="flex items-center space-x-2 text-muted-foreground">
+                            <Clock className="w-4 h-4 text-primary" />
+                            <span>{event.time}</span>
+                          </div>
+                        )}
                         <div className="flex items-center space-x-2 text-muted-foreground">
                           <MapPin className="w-4 h-4 text-primary" />
                           <span>{event.location}</span>
@@ -1070,7 +1232,17 @@ const AdminPrograms = () => {
           </div>
 
           {/* Edit Event Dialog */}
-          <Dialog open={isEditEventOpen} onOpenChange={setIsEditEventOpen}>
+          <Dialog
+            open={isEditEventOpen}
+            onOpenChange={(open) => {
+              setIsEditEventOpen(open);
+              if (!open) {
+                setEventImage(null);
+                setEventImagePreview(null);
+                setSelectedEvent(null);
+              }
+            }}
+          >
             <DialogContent className="max-w-2xl max-h-[70vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Edit Event</DialogTitle>
@@ -1084,11 +1256,11 @@ const AdminPrograms = () => {
                     accept="image/*"
                     onChange={handleEventImageChange}
                   />
-                  {selectedEvent?.image && !eventImage && (
-                    <img
-                      src={selectedEvent.image}
-                      alt="Current event"
-                      className="mt-2 w-24 h-24 object-cover rounded"
+                  {eventImagePreview && (
+                    <ImageWithFallback
+                      src={eventImagePreview}
+                      alt="Event image preview"
+                      className="mt-2 h-24 w-24 rounded object-cover"
                     />
                   )}
                 </div>
@@ -1120,10 +1292,11 @@ const AdminPrograms = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-event-date">Date</Label>
+                  <Label htmlFor="edit-event-date">Start Date</Label>
                   <Input
                     id="edit-event-date"
                     type="date"
+                    required
                     value={newEvent.date}
                     onChange={(e) =>
                       setNewEvent((prev) => ({ ...prev, date: e.target.value }))
@@ -1131,10 +1304,30 @@ const AdminPrograms = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-event-time">Time</Label>
+                  <Label htmlFor="edit-event-end-date">
+                    End Date (optional)
+                  </Label>
+                  <Input
+                    id="edit-event-end-date"
+                    type="date"
+                    min={newEvent.date || undefined}
+                    value={newEvent.endDate}
+                    onChange={(e) =>
+                      setNewEvent((prev) => ({
+                        ...prev,
+                        endDate: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="edit-event-time">
+                    Time {newEvent.endDate ? "(optional)" : "(required)"}
+                  </Label>
                   <Input
                     id="edit-event-time"
                     type="time"
+                    required={!newEvent.endDate}
                     value={newEvent.time}
                     onChange={(e) =>
                       setNewEvent((prev) => ({ ...prev, time: e.target.value }))
@@ -1200,6 +1393,29 @@ const AdminPrograms = () => {
                     <option value="completed">Completed</option>
                   </select>
                 </div>
+                <div className="col-span-2">
+                  <Label htmlFor="edit-event-google-form">
+                    Google Form URL (optional)
+                  </Label>
+                  <Input
+                    id="edit-event-google-form"
+                    type="url"
+                    placeholder="https://forms.gle/..."
+                    value={newEvent.googleFormUrl}
+                    onChange={(e) =>
+                      setNewEvent((prev) => ({
+                        ...prev,
+                        googleFormUrl: e.target.value,
+                      }))
+                    }
+                  />
+                  {newEvent.googleFormUrl &&
+                    !getGoogleFormUrl(newEvent.googleFormUrl) && (
+                      <p className="mt-1 text-sm text-destructive">
+                        {GOOGLE_FORM_URL_ERROR}
+                      </p>
+                    )}
+                </div>
               </div>
               <div className="flex justify-end mt-4 p-4 space-x-2">
                 <Button
@@ -1220,8 +1436,8 @@ const AdminPrograms = () => {
                 <DialogTitle>{selectedEvent?.title}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
-                <img
-                  src={selectedEvent?.image}
+                <ImageWithFallback
+                  src={getEventImageUrl(selectedEvent?.image)}
                   alt={selectedEvent?.title}
                   className="w-full h-48 object-cover rounded"
                 />
@@ -1229,11 +1445,30 @@ const AdminPrograms = () => {
                   <strong>Description:</strong> {selectedEvent?.description}
                 </p>
                 <p>
-                  <strong>Date:</strong> {selectedEvent?.date}
+                  <strong>Date:</strong>{" "}
+                  {getEventDateLabel(
+                    selectedEvent?.date,
+                    selectedEvent?.endDate
+                  )}
                 </p>
-                <p>
-                  <strong>Time:</strong> {selectedEvent?.time}
-                </p>
+                {selectedEvent?.time && (
+                  <p>
+                    <strong>Time:</strong> {selectedEvent.time}
+                  </p>
+                )}
+                {getGoogleFormUrl(selectedEvent?.googleFormUrl) && (
+                  <p>
+                    <strong>Google Form:</strong>{" "}
+                    <a
+                      href={getGoogleFormUrl(selectedEvent?.googleFormUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline"
+                    >
+                      Open registration form
+                    </a>
+                  </p>
+                )}
                 <p>
                   <strong>Location:</strong> {selectedEvent?.location}
                 </p>

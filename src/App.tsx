@@ -18,6 +18,8 @@ import CauseDetails from "./pages/CauseDetails";
 import Blog from "./pages/Blog";
 import Financials from "./pages/Financials";
 import Gallery from "./pages/Gallery";
+import EventGallery from "./pages/EventGallery";
+import CategoryGallery from "./pages/CategoryGallery";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminHome from "./pages/admin/AdminHome";
@@ -31,7 +33,7 @@ import AdminTrustees from "./pages/admin/AdminTrustees";
 // Admin Coordinators Panel
 import AdminCoordinators from "./pages/admin/AdminCoordinators";
 import ProtectedRoute from "./components/ProtectedRoute";
-import CursorFollower from "./components/CursorFollower";
+
 
 const queryClient = new QueryClient();
 
@@ -53,7 +55,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop /> {/* Add ScrollToTop here */}
-        <CursorFollower />
+    
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Index />} />
@@ -66,6 +68,11 @@ const App = () => (
           <Route path="/blog/:id" element={<Blog />} />
           <Route path="/financials" element={<Financials />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/gallery/event/:eventId" element={<EventGallery />} />
+          <Route
+  path="/gallery/category/:category"
+  element={<CategoryGallery />}
+/>
           <Route path="/contact" element={<Contact />} />
           <Route path="/track-donation" element={<TrackDonation />} />
           <Route path="/volunteer" element={<Volunteer />} />

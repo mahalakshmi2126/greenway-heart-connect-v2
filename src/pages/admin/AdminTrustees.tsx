@@ -20,7 +20,9 @@ import { Plus, Trash2, Upload, Edit, User, Eye } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import heroBackground from "@/assets/Programs.JPG.jpeg";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -107,7 +109,7 @@ const AdminTrustees = () => {
       bio: trustee.bio || "",
       order: String(trustee.order || 0),
     });
-    setPreview(trustee.imageUrl || null);
+    setPreview(trustee.imageUrl ? getEventImageUrl(trustee.imageUrl) : null);
     setImageFile(null);
     setIsEditOpen(true);
   };
@@ -297,7 +299,7 @@ const AdminTrustees = () => {
                       />
                       {preview && (
                         <div className="mt-2 relative w-32 h-32 mx-auto rounded-xl overflow-hidden border border-primary/20">
-                          <img
+                          <ImageWithFallback
                             src={preview}
                             alt="Preview"
                             className="w-full h-full object-cover"
@@ -404,8 +406,8 @@ const AdminTrustees = () => {
                       <CardContent className="p-6 text-left flex-grow flex flex-col">
                         <div className="flex items-center gap-4 mb-4">
                           {member.imageUrl ? (
-                            <img
-                              src={member.imageUrl}
+                            <ImageWithFallback
+                              src={getEventImageUrl(member.imageUrl)}
                               alt={member.name}
                               className="w-28 h-28 rounded-xl object-cover border-2 border-primary/20 flex-shrink-0"
                             />
@@ -477,8 +479,8 @@ const AdminTrustees = () => {
                 {selectedTrustee && (
                   <div className="space-y-4 pt-4 text-center">
                     {selectedTrustee.imageUrl ? (
-                      <img
-                        src={selectedTrustee.imageUrl}
+                      <ImageWithFallback
+                        src={getEventImageUrl(selectedTrustee.imageUrl)}
                         alt={selectedTrustee.name}
                         className="w-24 h-24 rounded-xl object-cover mx-auto border-2 border-primary"
                       />
@@ -532,7 +534,7 @@ const AdminTrustees = () => {
                     />
                     {preview && (
                       <div className="mt-2 relative w-32 h-32 mx-auto rounded-xl overflow-hidden border border-primary/20">
-                        <img
+                        <ImageWithFallback
                           src={preview}
                           alt="Preview"
                           className="w-full h-full object-cover"

@@ -8,6 +8,7 @@ import { Calendar, FileText, Download, Loader2 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import heroBackground from "@/assets/Finacials Reports & Audits.png";
+import { getEventImageUrl } from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -112,7 +113,7 @@ const Financials = () => {
                                             <div className="mt-auto">
                                                 <Button className="w-full btn-hover group" asChild>
                                                     <a
-                                                        href={item.pdf} // No replace needed anymore
+                                                        href={getEventImageUrl(item.pdf)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="flex items-center justify-center font-medium"

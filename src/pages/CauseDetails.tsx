@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ArrowLeft, Heart, Share2, CreditCard, Copy, CheckCircle2, QrCode, Building2 } from "lucide-react";
 import Navigation from "@/components/Navigation";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import Footer from "@/components/Footer";
 import wheelchairSupport from "@/assets/wheelchair.jpg";
 import EnvironmentalProtection from "@/assets/tree.jpg";
@@ -416,9 +417,12 @@ const CauseDetails = () => {
         setPaymentDetails({ totalAmount, donationForm, cause });
         setShowQR(true);
         toast.success("Please scan the QR to complete payment 🙏");
+      } else {
+        toast.error(res.data.message || "Failed to generate QR");
       }
-    } catch (err) {
-      toast.error("Error generating QR");
+    } catch (err: any) {
+      const message = err?.response?.data?.message || err?.message || "Error generating QR";
+      toast.error(message);
     }
   };
 
@@ -482,7 +486,7 @@ const CauseDetails = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="relative h-64 mb-4 rounded-lg overflow-hidden">
-                      <img
+                      <ImageWithFallback
                         src={cause.image}
                         alt={`Image representing ${cause.title}`}
                         className="w-full h-full object-cover"
@@ -670,7 +674,7 @@ const CauseDetails = () => {
                         ).toLocaleString()}
                       </div>
                     </div>
-                    <Button
+                    {/* <Button
                       onClick={(e) => {
                         e.preventDefault();
                         handleDonate();
@@ -692,7 +696,7 @@ const CauseDetails = () => {
                     >
                       <Heart className="w-4 h-4 mr-2" />
                       Donate Now
-                    </Button>
+                    </Button> */}
                   </CardContent>
                 </Card>
               </motion.div>
@@ -719,7 +723,7 @@ const CauseDetails = () => {
                           className="block"
                         >
                           <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
-                            <img
+                            <ImageWithFallback
                               src={recCause.image}
                               alt={`Image representing ${recCause.title}`}
                               className="w-16 h-16 rounded-lg object-cover"
@@ -806,7 +810,7 @@ const CauseDetails = () => {
                 className="flex flex-col items-center w-full space-y-4"
               >
                 <div className="relative p-1.5 bg-gray-100 rounded-2xl shadow-lg border border-slate-100 w-full max-w-[260px] flex items-center justify-center">
-                  <img
+                  <ImageWithFallback
                     src={qrData?.qrImage}
                     alt="Razorpay QR"
                     className="w-full h-auto object-contain rounded-xl"

@@ -13,9 +13,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Clock, Users, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import ImageWithFallback from "@/components/ImageWithFallback";
 import wheelchairSupport from "@/assets/program.jpg";
 import JoinEventDialog from "@/components/JoinEventDialog";
 import axios from "axios";
+import {
+  getEventDateLabel,
+  getEventImageUrl,
+  getGoogleFormUrl,
+} from "@/lib/eventUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://greenway-backend-psi.vercel.app/api";
 
@@ -127,8 +133,8 @@ const Events = () => {
             {upcomingEvents.map((event) => (
               <Card key={event._id} className="donation-card overflow-hidden">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={event.image}
+                  <ImageWithFallback
+                    src={getEventImageUrl(event.image)}
                     alt={event.title}
                     className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                   />
@@ -162,12 +168,16 @@ const Events = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center space-x-2 text-muted-foreground">
                       <Calendar className="w-4 h-4 text-primary" />
-                      <span>{event.date}</span>
+                      <span>
+                        {getEventDateLabel(event.date, event.endDate)}
+                      </span>
                     </div>
-                    <div className="flex items-center space-x-2 text-muted-foreground">
-                      <Clock className="w-4 h-4 text-primary" />
-                      <span>{event.time}</span>
-                    </div>
+                    {event.time && (
+                      <div className="flex items-center space-x-2 text-muted-foreground">
+                        <Clock className="w-4 h-4 text-primary" />
+                        <span>{event.time}</span>
+                      </div>
+                    )}
                     <div className="flex items-center space-x-2 text-muted-foreground">
                       <MapPin className="w-4 h-4 text-primary" />
                       <span>{event.location}</span>
@@ -208,7 +218,18 @@ const Events = () => {
                   </div>
                 </CardContent>
 
-                <CardFooter>
+                <CardFooter className="flex-col gap-2">
+                  {getGoogleFormUrl(event.googleFormUrl) && (
+                    <Button asChild className="w-full">
+                      <a
+                        href={getGoogleFormUrl(event.googleFormUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Register with Google Form
+                      </a>
+                    </Button>
+                  )}
                   <JoinEventDialog
                     eventId={event._id}
                     eventTitle={event.title}
@@ -297,8 +318,8 @@ const Events = () => {
                 className="donation-card overflow-hidden opacity-80"
               >
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={event.image}
+                  <ImageWithFallback
+                    src={getEventImageUrl(event.image)}
                     alt={event.title}
                     className="w-full h-full object-cover grayscale"
                   />
@@ -323,7 +344,9 @@ const Events = () => {
                   <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4" />
-                      <span>{event.date}</span>
+                      <span>
+                        {getEventDateLabel(event.date, event.endDate)}
+                      </span>
                     </div>
                     <div className="flex items-center space-x-1">
                       <Users className="w-4 h-4" />
