@@ -1,10 +1,11 @@
-# GreenWay Trust Website
+# Greenway Trust Website
 
-A modern, responsive charity website built for GreenWay Trust to manage donations, events, volunteers, and community engagement.
+A modern, responsive charity website built for Greenway Trust to manage donations, events, volunteers, and community engagement.
 
 ## 🌟 Project Overview
 
-GreenWay Trust is a full-featured charitable organization website that enables:
+Greenway Trust is a full-featured charitable organization website that enables:
+
 - Online donation management with dynamic QR code generation
 - Event registration and participation tracking
 - Volunteer registration and admin approval system
@@ -33,22 +34,26 @@ GreenWay Trust is a full-featured charitable organization website that enables:
 ### Color Palette
 
 #### Primary Colors (Forest Green Theme)
+
 - **Primary**: `hsl(142, 71%, 25%)` - Deep forest green
 - **Primary Foreground**: `hsl(0, 0%, 100%)` - White
 - **Primary Light**: `hsl(142, 71%, 35%)` - Lighter green
 - **Primary Dark**: `hsl(142, 71%, 15%)` - Darker green
 
 #### Secondary Colors
+
 - **Secondary**: `hsl(120, 15%, 85%)` - Sage green
 - **Accent**: `hsl(160, 84%, 39%)` - Emerald
 
 #### Neutral Colors
+
 - **Background**: `hsl(0, 0%, 100%)` - White
 - **Foreground**: `hsl(222.2, 84%, 4.9%)` - Near black
 - **Muted**: `hsl(210, 40%, 96.1%)`
 - **Card**: `hsl(0, 0%, 100%)`
 
 #### Gradients
+
 - **Primary Gradient**: `linear-gradient(135deg, hsl(142, 71%, 25%), hsl(142, 71%, 35%))`
 - **Light Gradient**: `linear-gradient(180deg, hsl(142, 10%, 95%), hsl(0, 0%, 100%))`
 - **Hero Gradient**: `linear-gradient(135deg, hsl(142, 71%, 25%) 0%, hsl(142, 60%, 20%) 100%)`
@@ -120,18 +125,21 @@ src/
 ## 🛠️ Installation & Setup
 
 ### Prerequisites
+
 - Node.js (v16 or higher)
 - npm or bun package manager
 
 ### Local Development
 
 1. **Clone the repository**
+
 ```bash
 git clone <YOUR_GIT_URL>
 cd <YOUR_PROJECT_NAME>
 ```
 
 2. **Install dependencies**
+
 ```bash
 npm install
 # or
@@ -139,12 +147,14 @@ bun install
 ```
 
 3. **Set up environment variables**
-Create a `.env` file in the root directory:
+   Create a `.env` file in the root directory:
+
 ```env
 VITE_API_BASE=your_backend_api_url
 ```
 
 4. **Start development server**
+
 ```bash
 npm run dev
 # or
@@ -158,7 +168,8 @@ The app will be available at `http://localhost:5173`
 ### Public Features
 
 #### 🏠 Homepage
-- Hero section with "Why GreenWay Trust?" feature box
+
+- Hero section with "Why Greenway Trust?" feature box
 - Statistics showcase
 - Vision & Mission statements
 - Featured causes
@@ -170,6 +181,7 @@ The app will be available at `http://localhost:5173`
 - Community highlights
 
 #### 💰 Donations
+
 - Multiple donation causes
 - One-time and monthly donation options
 - Dynamic QR code generation for payments
@@ -177,21 +189,25 @@ The app will be available at `http://localhost:5173`
 - Donation history
 
 #### 📅 Events
+
 - Browse upcoming events
 - Event registration with participant tracking
 - Automatic participant count updates
 - Event details and descriptions
 
 #### 📝 Blog
+
 - Browse articles and updates
 - Search and filter functionality
 - Responsive image galleries
 
 #### 🖼️ Gallery
+
 - Photo galleries organized by category
 - Lightbox image viewing
 
 #### 🤝 Volunteer
+
 - Volunteer registration form
 - Admin approval workflow
 - Status tracking (pending/confirmed)
@@ -201,16 +217,19 @@ The app will be available at `http://localhost:5173`
 Protected admin dashboard accessible at `/admin/*` routes:
 
 #### 🔐 Authentication
+
 - Secure admin login
 - Token-based authentication with JWT
 - Protected routes with automatic redirect
 
 #### 📊 Dashboard
+
 - Overview statistics
 - Recent activities
 - Quick actions
 
 #### ✍️ Content Management
+
 - **Blog Management**: Create, edit, delete blog posts with image uploads
 - **Events Management**: Manage events with image uploads and participant tracking
 - **Gallery Management**: Upload and organize photos
@@ -218,6 +237,7 @@ Protected admin dashboard accessible at `/admin/*` routes:
 - **Programs**: Update program information
 
 #### 👥 User Management
+
 - **Volunteer Management**: Review and approve volunteer registrations
 - **Donation Tracking**: View all donations and donor information
 
@@ -258,6 +278,7 @@ GET  /admins/me              // Get current admin profile
 ## 🔒 Authentication Flow
 
 ### Admin Login
+
 1. Admin enters credentials at `/admin/login`
 2. Backend validates and returns JWT token
 3. Token stored in `localStorage`
@@ -265,27 +286,32 @@ GET  /admins/me              // Get current admin profile
 5. Invalid/expired tokens redirect to login
 
 ### Protected Routes
+
 All `/admin/*` routes except `/admin/login` are protected by the `ProtectedRoute` component.
 
 ## 🎯 Key Components
 
 ### MonthlyDonateButton
+
 - Sticky floating button for monthly donations
 - Modal with donation amount selection
 - QR code generation for UPI payments
 - File upload for payment proof
 
 ### JoinEventDialog
+
 - Event registration form
 - Automatic participant count increment
 - Success confirmation message
 
 ### LatestDonations
+
 - 3-column responsive grid
 - Profile image, donor name, description, amount
 - Ticker animation on homepage
 
 ### Navigation
+
 - Responsive design with mobile menu
 - "Donate Now" CTA button in primary green
 - Active route highlighting
@@ -293,14 +319,18 @@ All `/admin/*` routes except `/admin/login` are protected by the `ProtectedRoute
 ## 🚢 Deployment
 
 ### Deploy with Lovable
+
 1. Click "Publish" button in the Lovable interface
 2. Your app will be deployed to `[project-name].lovable.app`
 
 ### Custom Domain
+
 Navigate to Project > Settings > Domains to connect your custom domain.
 
 ### Manual Deployment
+
 Build the project:
+
 ```bash
 npm run build
 ```
@@ -310,6 +340,7 @@ Deploy the `dist` folder to any static hosting service (Vercel, Netlify, etc.)
 ## 🧪 Development Workflow
 
 ### Adding New Features
+
 1. Create components in `src/components/`
 2. Create pages in `src/pages/`
 3. Update routes in `src/App.tsx`
@@ -317,6 +348,7 @@ Deploy the `dist` folder to any static hosting service (Vercel, Netlify, etc.)
 5. Follow TypeScript best practices
 
 ### Styling Guidelines
+
 - Use semantic color tokens (primary, secondary, accent)
 - Use HSL color format
 - Leverage Tailwind utility classes
@@ -324,6 +356,7 @@ Deploy the `dist` folder to any static hosting service (Vercel, Netlify, etc.)
 - Use shadcn/ui components for consistency
 
 ### Code Standards
+
 - TypeScript for type safety
 - React Hook Form for forms
 - Zod for validation
@@ -340,11 +373,12 @@ Deploy the `dist` folder to any static hosting service (Vercel, Netlify, etc.)
 
 ## 📄 License
 
-This project is private and proprietary to GreenWay Trust.
+This project is private and proprietary to Greenway Trust.
 
 ## 📞 Support
 
 For issues or questions:
+
 - Open an issue in the repository
 - Contact the development team
 - Visit [Lovable Documentation](https://docs.lovable.dev/)
@@ -357,4 +391,4 @@ For issues or questions:
 
 ---
 
-**Made with ❤️ for GreenWay Trust**
+**Made with ❤️ for Greenway Trust**

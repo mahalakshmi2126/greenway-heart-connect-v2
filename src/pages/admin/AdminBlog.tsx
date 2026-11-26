@@ -356,7 +356,7 @@ const AdminBlog = () => {
           >
             <h1 className="text-4xl font-bold mb-4">Blog Management</h1>
             <p className="text-xl opacity-90">
-              Create and manage all blog posts for GreenWay Trust
+              Create and manage all blog posts for Greenway Trust
             </p>
           </motion.div>
         </div>

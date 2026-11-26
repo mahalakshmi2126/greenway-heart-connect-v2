@@ -360,7 +360,7 @@ const Volunteer = () => {
                   </div>
                   <h3 className="text-2xl font-bold mb-2">Registration Submitted!</h3>
                   <p className="text-muted-foreground mb-6">
-                    Thank you for your interest in joining GreenWay Trust. Your application has been sent to our admin team for review. You'll receive a confirmation email once your registration is approved.
+                    Thank you for your interest in joining Greenway Trust. Your application has been sent to our admin team for review. You'll receive a confirmation email once your registration is approved.
                   </p>
                   <Button onClick={() => setIsRegistered(false)} variant="outline">
                     Register Another Volunteer

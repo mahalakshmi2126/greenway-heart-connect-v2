@@ -93,7 +93,7 @@ const Navigation = ({ isAdmin = false, onLogout }: NavigationProps) => {
         >
           <ImageWithFallback
             src={logo}
-            alt="GreenWay Trust"
+            alt="Greenway Trust"
             className="h-12 w-12 sm:h-14 sm:w-14 object-contain shrink-0"
           />
           <span className="text-sm sm:text-base lg:text-lg font-bold gradient-text whitespace-nowrap">

@@ -158,7 +158,7 @@ const About = () => {
               className="mb-8"
             >
               <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6 pt-2">
-                Welcome to GreenWay Trust
+                Welcome to Greenway Trust
               </h2>
               <p className="text-muted-foreground leading-relaxed text-lg text-justify">
                 Founded on 27 November 2020, Greenway Trust is a registered
@@ -179,7 +179,7 @@ const About = () => {
             >
               <ImageWithFallback
                 src={about}
-                alt="Welcome to GreenWay Trust"
+                alt="Welcome to Greenway Trust"
                 className="rounded-2xl shadow-xl w-full"
               />
             </motion.div>
@@ -252,13 +252,13 @@ const About = () => {
 
 
 
-{/* Why GreenWay Trust */}
+{/* Why Greenway Trust */}
 <section className="py-10 md:py-14 bg-muted/30">
   <div className="container px-4">
 
     <div className="text-center mb-8">
       <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">
-        Why GreenWay Trust?
+        Why Greenway Trust?
       </h2>
       <p className="text-sm md:text-base text-muted-foreground">
         Building an inclusive, independent and sustainable future.

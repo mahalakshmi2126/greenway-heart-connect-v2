@@ -70,7 +70,7 @@ const OurCommunitySection = () => {
             onClick={() => window.open('https://www.instagram.com/greenway_trust', '_blank')}
           >
             <Instagram className="w-5 h-5 mr-2" />
-            Follow @GreenWay Trust
+            Follow @Greenway Trust
           </Button>
         </motion.div>
       </div> */}

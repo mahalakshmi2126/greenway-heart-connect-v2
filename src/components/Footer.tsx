@@ -27,12 +27,12 @@ const Footer = () => {
             <div className="flex items-center space-x-2 mb-4">
               <motion.img
                 src={logo}
-                alt="GreenWay Trust"
+                alt="Greenway Trust"
                 className="h-10 w-10"
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.8 }}
               />
-              <span className="text-xl font-bold">GreenWay Trust</span>
+              <span className="text-xl font-bold">Greenway Trust</span>
             </div>
             <p className="text-primary-foreground/80 text-sm leading-relaxed">
               Dedicated to creating positive change in our community by

@@ -46,7 +46,7 @@ const Chatbot = () => {
 
   const handleWhatsAppRedirect = () => {
     const whatsappNumber = "+15551234567"; // Replace with actual WhatsApp number
-    const message = "Hi! I need help with GreenWay Trust services.";
+    const message = "Hi! I need help with Greenway Trust services.";
     const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
     
     setMessages(prev => [...prev, 
@@ -79,7 +79,7 @@ const Chatbot = () => {
       <Card className="w-80 max-h-96 shadow-xl border-2 border-accent/20">
         <CardHeader className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-4">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">GreenWay Trust Chat</CardTitle>
+            <CardTitle className="text-lg">Greenway Trust Chat</CardTitle>
             <button
               onClick={() => setIsOpen(false)}
               className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"

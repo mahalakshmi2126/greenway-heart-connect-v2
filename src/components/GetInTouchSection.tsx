@@ -20,7 +20,7 @@ const GetInTouchSection = () => {
     message: "",
   });
   const whatsappMessage = [
-    "New contact message for GreenWay Trust",
+    "New contact message for Greenway Trust",
     "",
     `Name: ${form.name.trim()}`,
     `Email: ${form.email.trim()}`,

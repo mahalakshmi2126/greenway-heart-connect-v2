@@ -100,7 +100,7 @@ const BeneficiaryRegistration = () => {
                     <Card className="max-w-md w-full text-center p-8 bg-green-50">
                         <h2 className="text-3xl font-bold text-green-700 mb-4">Registration Complete</h2>
                         <p className="text-gray-600 mb-6">
-                            Thank you for registering with GreenWay Trust. Your application is under review.
+                            Thank you for registering with Greenway Trust. Your application is under review.
                         </p>
                         <Button onClick={() => window.location.reload()} variant="outline">
                             Register Another Beneficiary

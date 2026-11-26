@@ -42,9 +42,9 @@ const AdminLogin = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <ImageWithFallback src={logo} alt="GreenWay Trust" className="h-16 w-16" />
+            <ImageWithFallback src={logo} alt="Greenway Trust" className="h-16 w-16" />
           </div>
-          <h1 className="text-2xl font-bold gradient-text">GreenWay Trust</h1>
+          <h1 className="text-2xl font-bold gradient-text">Greenway Trust</h1>
           <p className="text-muted-foreground mt-2">Admin Dashboard Login</p>
         </div>
 

@@ -34,7 +34,7 @@
 //       description: "Distribution of wheelchairs and mobility aids to beneficiaries.",
 //       date: "2024-12-20",
 //       time: "2:00 PM",
-//       location: "GreenWay Trust Office",
+//       location: "Greenway Trust Office",
 //       image: "/api/placeholder/400/300",
 //       attendees: 25,
 //       maxAttendees: 50,
@@ -102,7 +102,7 @@
 //         <div className="absolute inset-0 bg-black/50"></div>
 //         <div className="relative z-10 text-center text-white">
 //           <h1 className="text-4xl font-bold mb-4">Events Management</h1>
-//           <p className="text-lg opacity-90">Create and manage all events for GreenWay Trust</p>
+//           <p className="text-lg opacity-90">Create and manage all events for Greenway Trust</p>
 //         </div>
 //       </div>
 
@@ -679,7 +679,7 @@ const AdminEvents = () => {
           >
             <h1 className="text-4xl font-bold mb-4">Events Management</h1>
             <p className="text-lg opacity-90">
-              Create and manage all events for GreenWay Trust
+              Create and manage all events for Greenway Trust
             </p>
           </motion.div>
         </div>

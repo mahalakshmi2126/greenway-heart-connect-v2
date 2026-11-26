@@ -553,7 +553,7 @@ const AdminPrograms = () => {
           >
             <h1 className="text-4xl font-bold mb-4">Programs Management</h1>
             <p className="text-xl opacity-90">
-              Create and manage all programs for GreenWay Trust
+              Create and manage all programs for Greenway Trust
             </p>
           </motion.div>
         </div>

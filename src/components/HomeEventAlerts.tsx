@@ -127,7 +127,7 @@ const HomeEventAlerts = () => {
       </div>
 
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        Updates and upcoming activities from GreenWay Trust
+        Updates and upcoming activities from Greenway Trust
       </p>
     </div>
   </div>
