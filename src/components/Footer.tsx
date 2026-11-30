@@ -32,7 +32,7 @@ const Footer = () => {
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.8 }}
               />
-              <span className="text-xl font-bold">Greenway test Trust</span>
+              <span className="text-xl font-bold">Greenway  Trust</span>
             </div>
             <p className="text-primary-foreground/80 text-sm leading-relaxed">
               Dedicated to creating positive change in our community by

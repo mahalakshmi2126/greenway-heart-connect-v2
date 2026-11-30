@@ -68,6 +68,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@swc/core": "1.15.7",
     "@tailwindcss/typography": "^0.5.16",
     "@types/jwt-decode": "^2.2.1",
     "@types/node": "^22.16.5",
